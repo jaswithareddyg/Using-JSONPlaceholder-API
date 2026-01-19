@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GitHub Repository Explorer - Advanced Features</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>
+            <span class="github-logo">🐙</span>
+            GitHub Repository Explorer
+          </h1>
+          <div class="subtitle">
+            Search millions of repositories with advanced features
+          </div>
+        </div>
+        <div class="api-badge">🔴 LIVE • GitHub API</div>
+      </header>
+
+      <div class="search-section">
+        <div class="search-form">
+          <input
+            type="text"
+            class="search-input"
+            placeholder="Search repositories... (e.g., react, machine-learning, awesome)"
+            id="searchInput"
+            onkeypress="if (event.key === 'Enter') searchRepos();"
+          />
+          <button class="search-btn" onclick="searchRepos()" id="searchBtn">
+            <span id="searchBtnText">🔍 Search</span>
+          </button>
+        </div>
+        <div class="quick-searches">
+          <span
+            style="
+              color: var(--text-secondary);
+              font-size: 0.875rem;
+              margin-right: 0.5rem;
+            "
+            >Quick:</span
+          >
+          <button class="quick-btn trending" onclick="loadTrending()">
+            🔥 Trending
+          </button>
+          <button class="quick-btn awesome" onclick="loadRandomAwesome()">
+            ⭐ Random Awesome
+          </button>
+          <button class="quick-btn" onclick="quickSearch('react')">
+            React
+          </button>
+          <button class="quick-btn" onclick="quickSearch('vue')">Vue</button>
+          <button class="quick-btn" onclick="quickSearch('machine-learning')">
+            ML
+          </button>
+          <button class="quick-btn" onclick="quickSearch('nodejs')">
+            Node.js
+          </button>
+        </div>
+
+        <div id="relatedTopics" style="display: none">
+          <div
+            style="
+              font-size: 0.875rem;
+              color: var(--text-secondary);
+              margin-bottom: 0.5rem;
+            "
+          >
+            💡 Related topics:
+          </div>
+          <div class="related-topics" id="topicsList"></div>
+        </div>
+
+        <div id="searchHistory" style="display: none">
+          <div
+            style="
+              font-size: 0.875rem;
+              color: var(--text-secondary);
+              margin-bottom: 0.5rem;
+            "
+          >
+            🕐 Recent searches:
+          </div>
+          <div class="search-history" id="historyList"></div>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="filters">
+          <span class="filter-label">Sort:</span>
+          <select id="sortBy" onchange="searchRepos()">
+            <option value="stars">⭐ Stars</option>
+            <option value="forks">🍴 Forks</option>
+            <option value="updated">🕐 Updated</option>
+            <option value="">Best Match</option>
+          </select>
+
+          <span class="filter-label">Created:</span>
+          <select id="dateRange" onchange="searchRepos()">
+            <option value="">Any time</option>
+            <option value="day">Today</option>
+            <option value="week">This week</option>
+            <option value="month">This month</option>
+            <option value="year">This year</option>
+          </select>
+
+          <span class="filter-label">Results:</span>
+          <select id="perPage" onchange="searchRepos()">
+            <option value="10">10</option>
+            <option value="30" selected>30</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+
+        <div style="display: flex; gap: 1rem; align-items: center">
+          <div class="view-toggle">
+            <button
+              class="view-btn active"
+              onclick="setView('card')"
+              id="cardViewBtn"
+              title="Card View"
+            >
+              📄
+            </button>
+            <button
+              class="view-btn"
+              onclick="setView('list')"
+              id="listViewBtn"
+              title="List View"
+            >
+              ☰
+            </button>
+          </div>
+          <button class="export-btn" onclick="exportResults()">
+            💾 Export
+          </button>
+        </div>
+      </div>
+
+      <div class="stats-bar" id="statsBar" style="display: none">
+        <div class="stat">
+          <span class="stat-label">Total:</span>
+          <span class="stat-value" id="totalResults">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Showing:</span>
+          <span class="stat-value" id="showingCount">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">API Calls:</span>
+          <span class="stat-value" id="apiCalls">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Load Time:</span>
+          <span class="stat-value" id="loadTime">0ms</span>
+        </div>
+      </div>
+
+      <div class="repos-grid card-view" id="reposGrid">
+        <div class="empty-state">
+          <div class="empty-icon">🔍</div>
+          <h2>Search GitHub Repositories</h2>
+          <p style="color: var(--text-secondary); margin-top: 0.5rem">
+            Enter a search term, try trending repos, or explore a random awesome
+            list!
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="perf-monitor">
+      <div class="perf-label">Render Time</div>
+      <div class="perf-value" id="renderTime">0ms</div>
+      <div class="perf-label" style="margin-top: 0.5rem">Repos Loaded</div>
+      <div class="perf-value" id="reposLoaded">0</div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
